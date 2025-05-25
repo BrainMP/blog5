@@ -1,0 +1,34 @@
+<h1><%= @post.title %></h1>
+<p><%= @post.content %></p>
+<p>Autor: <%= @post.user.name %></p>
+
+<% if @post.user == current_user %>
+  <%= link_to 'Editar', edit_post_path(@post) %> |
+  <%= link_to 'Eliminar', @post, method: :delete, data: { confirm: '¿Estás seguro?' } %>
+<% end %>
+
+<hr>
+
+<h2>Comentarios</h2>
+
+<% @post.comments.each do |comment| %>
+  <p>
+    <strong><%= comment.user.name %>:</strong> <%= comment.content %><br>
+    <% if comment.user == current_user %>
+      <%= link_to 'Editar', edit_post_comment_path(@post, comment) %> |
+      <%= link_to 'Eliminar', post_comment_path(@post, comment), method: :delete, data: { confirm: '¿Eliminar comentario?' } %>
+    <% end %>
+  </p>
+<% end %>
+
+<% if user_signed_in? %>
+  <%= form_with(model: [@post, Comment.new], local: true) do |form| %>
+    <p>
+      <%= form.label :content, "Nuevo comentario" %><br>
+      <%= form.text_area :content %>
+    </p>
+    <%= form.submit "Agregar comentario" %>
+  <% end %>
+<% else %>
+  <p><%= link_to 'Inicia sesión para comentar', new_user_session_path %></p>
+<% end %>
